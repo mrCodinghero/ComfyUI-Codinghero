@@ -525,9 +525,9 @@ class ResolutionCalculator:
             "required": {
                 "width": ("INT", {"default": 1024, "min": 1, "max": 8192, "step": 1}),
                 "height": ("INT", {"default": 1024, "min": 1, "max": 8192, "step": 1}),
+                "operation": (["nearest", "scale"], {"default": "nearest"}),
                 "scale": ("INT", {"default": 1, "min": 1, "max": 8192, "step": 1}),
                 "multiple": ("INT", {"default": 16, "min": 1, "max": 8192, "step": 1}),
-                "operation": (["nearest", "scale"], {"default": "nearest"}),
             }
         }
 
@@ -543,7 +543,7 @@ class ResolutionCalculator:
             quotient += 1
         return max(1, quotient) * multiple
 
-    def adjust(self, width, height, scale, multiple, operation):
+    def adjust(self, width, height, operation, scale, multiple):
         if min(width, height, scale, multiple) < 1:
             raise ValueError("Width, height, scale, and multiple must be positive integers.")
         if operation == "scale":
