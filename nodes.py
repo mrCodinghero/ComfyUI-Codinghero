@@ -518,6 +518,46 @@ class Qwen21EditSettings:
         return (width, height, steps, cfg, sampler, scheduler, seed)
 
 
+class ResolutionCalculator:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "width": ("INT", {"default": 1024, "min": 1, "max": 8192, "step": 1}),
+                "height": ("INT", {"default": 1024, "min": 1, "max": 8192, "step": 1}),
+                "scale": ("INT", {"default": 1, "min": 1, "max": 8192, "step": 1}),
+                "multiple": ("INT", {"default": 16, "min": 1, "max": 8192, "step": 1}),
+                "operation": (["nearest", "scale"], {"default": "nearest"}),
+            }
+        }
+
+    RETURN_TYPES = ("INT", "INT")
+    RETURN_NAMES = ("width", "height")
+    FUNCTION = "utility"
+    CATEGORY = "image/resolution"
+
+    @staticmethod
+    def nearest_multiple(value, multiple):
+        quotient, remainder = divmod(value, multiple)
+        if remainder * 2 >= multiple:
+            quotient += 1
+        return max(1, quotient) * multiple
+
+    def adjust(self, width, height, scale, multiple, operation):
+        if min(width, height, scale, multiple) < 1:
+            raise ValueError("Width, height, scale, and multiple must be positive integers.")
+        if operation == "scale":
+            width *= scale
+            height *= scale
+        elif operation != "nearest":
+            raise ValueError(f"Unknown operation: {operation}")
+
+        return (
+            self.nearest_multiple(width, multiple),
+            self.nearest_multiple(height, multiple),
+        )
+
+
 class SigmaInspector:
 
     @classmethod
@@ -530,7 +570,7 @@ class SigmaInspector:
 
     RETURN_TYPES = ("SIGMAS", "STRING")
     RETURN_NAMES = ("sigmas", "sigma_string")
-    FUNCTION = "inspect"
+    FUNCTION = "utility"
     CATEGORY = "sampling/custom_sampling/sigmas"
     OUTPUT_NODE = True
 
@@ -643,6 +683,7 @@ NODE_CLASS_MAPPINGS = {
     "Minimax-H3 Settings": MinimaxSettings,
     "Minimax-H3 Image Settings": MinimaxImageSettings,
     "Qwen 2.1 Edit Settings": Qwen21EditSettings,
+    "Resolution Calculator": ResolutionCalculator,
     "Super Sampler": SuperSampler,
     "Sigma Inspector": SigmaInspector
 }
@@ -656,6 +697,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "Minimax-H3 Settings": "Minimax-H3 Settings",
     "Minimax-H3 Image Settings": "Minimax-H3 Image Settings",
     "Qwen 2.1 Edit Settings": "Qwen 2.1 Edit Settings",
+    "Resolution Calculator": "Resolution Calculator",
     "Super Sampler": "Super Sampler",
     "Sigma Inspector": "Sigma Inspector"
 }
