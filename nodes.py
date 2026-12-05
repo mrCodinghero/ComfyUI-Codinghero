@@ -533,7 +533,7 @@ class ResolutionCalculator:
 
     RETURN_TYPES = ("INT", "INT")
     RETURN_NAMES = ("width", "height")
-    FUNCTION = "utility"
+    FUNCTION = "calculate"
     CATEGORY = "image/resolution"
 
     @staticmethod
@@ -543,7 +543,7 @@ class ResolutionCalculator:
             quotient += 1
         return max(1, quotient) * multiple
 
-    def adjust(self, width, height, operation, scale, multiple):
+    def calculate(self, width, height, operation, scale, multiple):
         if min(width, height, scale, multiple) < 1:
             raise ValueError("Width, height, scale, and multiple must be positive integers.")
         if operation == "scale":
