@@ -288,6 +288,7 @@ class BypassGroupsToggleRowWidget {
   }
   set toggled(v) {
     this.value.toggled = v;
+    this.triggerDraw?.();
   }
 
   doModeChange(force, skipOtherNodeCheck) {
