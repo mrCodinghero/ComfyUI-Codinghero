@@ -518,6 +518,37 @@ class Qwen21EditSettings:
         return (width, height, steps, cfg, sampler, scheduler, seed)
 
 
+class ResolutionSelector:
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "megapixels": ("FLOAT", {"label": "megapixels", "min": 0.5, "max": 20.0, "step": 0.5, "round": 0.5, "default": 1.0}),
+                "ratio": (list(ASPECT_RATIOS.keys()), {"label": "ratio", "default": "1:1"}),
+                "multiple": ("INT", {"default": 16, "min": 1, "max": 8192, "step": 1}),
+            }
+        }
+
+    RETURN_TYPES = ("INT", "INT")
+    RETURN_NAMES = ("WIDTH", "HEIGHT")
+
+    FUNCTION = "process"
+    CATEGORY = "custom"
+
+    def process(self, megapixels, ratio, multiple):
+        # get the aspect ratio
+        ratio = ASPECT_RATIOS[ratio]
+
+        # get the width and height
+        pixels = megapixels * 1000000
+        width  = multiple * round(math.sqrt(pixels * ratio) / multiple)
+        height = multiple * round(math.sqrt(pixels / ratio) / multiple)
+
+
+        return (width, height)
+
+
 class ResolutionCalculator:
     @classmethod
     def INPUT_TYPES(cls):
@@ -684,6 +715,7 @@ NODE_CLASS_MAPPINGS = {
     "Minimax-H3 Image Settings": MinimaxImageSettings,
     "Qwen 2.1 Edit Settings": Qwen21EditSettings,
     "Resolution Calculator": ResolutionCalculator,
+    "Resolution Selector": ResolutionSelector,
     "Super Sampler": SuperSampler,
     "Sigma Inspector": SigmaInspector
 }
@@ -698,6 +730,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "Minimax-H3 Image Settings": "Minimax-H3 Image Settings",
     "Qwen 2.1 Edit Settings": "Qwen 2.1 Edit Settings",
     "Resolution Calculator": "Resolution Calculator",
+    "Resolution Selector": "Resolution Selector",
     "Super Sampler": "Super Sampler",
     "Sigma Inspector": "Sigma Inspector"
 }
